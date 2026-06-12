@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐛 Cuncuna Prompts — Aprende a crear prompts increíbles</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#1a0a2e;font-family:'Segoe UI',Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+  #wrap{width:520px;max-width:100%}
+  #topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+  #title{font-size:22px;font-weight:700;background:linear-gradient(90deg,#ff6bc8,#ffd93d,#6bffa0);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  #hud{display:flex;gap:8px;flex-wrap:wrap}
+  .hud-pill{background:rgba(255,255,255,0.1);border-radius:20px;padding:5px 14px;font-size:13px;color:#fff;display:flex;align-items:center;gap:5px}
+  .hud-pill b{color:#ffd93d;font-size:15px}
+  canvas{display:block;border-radius:16px;border:2px solid rgba(255,255,255,0.13);width:100%;cursor:pointer}
+  #msg{height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#7070a0;margin-top:8px;text-align:center}
+
+  .overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(10,3,24,0.94);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;padding:24px;text-align:center}
+  .overlay h2{font-size:24px;font-weight:700;background:linear-gradient(90deg,#ff6bc8,#ffd93d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0 8px}
+  .overlay p{font-size:14px;color:#b0b0d0;line-height:1.65;max-width:340px}
+  .btn{margin-top:18px;background:linear-gradient(135deg,#ff6bc8,#ffd93d);border:none;color:#1a0a2e;font-size:15px;font-weight:700;padding:12px 34px;border-radius:50px;cursor:pointer;transition:transform .15s}
+  .btn:hover{transform:scale(1.07)}
+
+  #tip-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(10,3,24,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;padding:20px;z-index:10}
+  #tip-card{background:#1e0e3e;border:2px solid #ff6bc8;border-radius:22px;padding:28px;max-width:390px;width:100%;text-align:center;animation:popIn .4s cubic-bezier(.175,.885,.32,1.275)}
+  @keyframes popIn{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+  #tip-emo{font-size:56px;line-height:1.1;margin-bottom:8px}
+  #tip-badge{font-size:11px;letter-spacing:2px;color:#ff6bc8;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+  #tip-h{font-size:20px;font-weight:700;color:#ffd93d;margin-bottom:10px}
+  #tip-body{font-size:14px;color:#c8c8f0;line-height:1.7;margin-bottom:12px}
+  #tip-ex{background:rgba(107,255,160,0.08);border-left:3px solid #6bffa0;border-radius:0 10px 10px 0;padding:10px 14px;font-size:13px;color:#8fffc0;text-align:left;margin-bottom:18px;line-height:1.65}
+  #tip-overlay .btn{background:linear-gradient(135deg,#6bffa0,#ffd93d)}
+
+  #over-ov p b{color:#ffd93d}
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <div id="topbar">
+    <div id="title">🐛 Cuncuna Prompts 🍎</div>
+    <div id="hud">
+      <div class="hud-pill">🍎 <b id="sc">0</b></div>
+      <div class="hud-pill">💡 <b id="tc">0</b>/10</div>
+      <div class="hud-pill">🏆 <b id="hi">0</b></div>
+    </div>
+  </div>
+
+  <div style="position:relative">
+    <canvas id="c" width="520" height="420"></canvas>
+
+    <div class="overlay" id="start-ov">
+      <div style="font-size:68px">🐛</div>
+      <h2>¡Bienvenida, futura experta en IA!</h2>
+      <p>Guía a la cuncuna para que coma manzanas 🍎<br>¡Cada manzana te enseña un tip SECRETO para crear prompts increíbles!</p>
+      <p style="font-size:12px;color:#6060a0;margin-top:10px">⬆ ⬇ ⬅ ➡ Flechas del teclado &nbsp;·&nbsp; En móvil desliza sobre el canvas</p>
+      <button class="btn" onclick="startGame()">¡Empezar aventura! 🚀</button>
+    </div>
+
+    <div class="overlay" id="over-ov" style="display:none">
+      <div style="font-size:60px">😢</div>
+      <h2>¡Ups! La cuncuna chocó</h2>
+      <p id="over-msg"></p>
+      <p style="font-size:13px;color:#7070a0;margin-top:8px">¡Cada intento te hace más experta! Sigue adelante 💪</p>
+      <button class="btn" onclick="startGame()">¡Intentar de nuevo! 🐛</button>
+    </div>
+
+    <div id="tip-overlay">
+      <div id="tip-card">
+        <div id="tip-emo"></div>
+        <div id="tip-badge"></div>
+        <div id="tip-h"></div>
+        <div id="tip-body"></div>
+        <div id="tip-ex"></div>
+        <button class="btn" onclick="closeTip()">¡Genial, seguir jugando! ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="msg">⬆ ⬇ ⬅ ➡ Flechas del teclado &nbsp;·&nbsp; En móvil desliza sobre el canvas</div>
+</div>
+
+<script>
+const TIPS = [
+  {e:"🎯",t:"Sé específica y clara",b:"Cuanto más detalles le das a la IA, mejores resultados obtienes. No dejes nada a la imaginación.",ex:"❌ «Escríbeme algo sobre animales»\n✅ «Escríbeme un cuento de 3 párrafos sobre una tortuga valiente, con final feliz»"},
+  {e:"📋",t:"Di qué formato quieres",b:"Indica si quieres una lista, pasos numerados, una tabla o un párrafo. ¡La IA te lo dará exactamente así!",ex:"✅ «Dame una lista con 5 curiosidades de los planetas»\n✅ «Explícame en 3 pasos cómo hacer una presentación»"},
+  {e:"🎭",t:"Pídele que tome un rol",b:"Puedes pedirle a la IA que actúe como alguien específico. ¡Esto cambia completamente las respuestas!",ex:"✅ «Actúa como una profesora y explícame la fotosíntesis»\n✅ «Eres un chef experto. Dame una receta fácil para principiantes»"},
+  {e:"🌍",t:"Da contexto y audiencia",b:"Cuéntale a la IA para quién es el contenido. ¡No es lo mismo escribir para niñas de 12 años que para una científica!",ex:"✅ «Explica qué es la IA para niñas de 12 años, con ejemplos de la vida diaria»\n✅ «Escribe un email formal para mi directora de colegio»"},
+  {e:"📏",t:"Especifica el largo",b:"Si no le dices cuánto quieres, la IA decide sola. ¡Dile exactamente qué tan largo o corto lo necesitas!",ex:"✅ «Explícame en máximo 3 oraciones qué es un algoritmo»\n✅ «Escríbeme un poema de exactamente 4 estrofas»"},
+  {e:"🚫",t:"Di también qué NO quieres",b:"Indicar lo que quieres evitar ayuda mucho a afinar los resultados. ¡Es un superpoder secreto de los prompts!",ex:"✅ «Explícame la historia de Chile sin mencionar guerras»\n✅ «Dame ideas para mi proyecto sin usar tecnología costosa»"},
+  {e:"💡",t:"Pide ejemplos siempre",b:"Cuando no entiendes algo, pide ejemplos concretos. Los ejemplos hacen que todo sea más fácil de entender.",ex:"✅ «Explícame qué es la metáfora y dame 3 ejemplos cotidianos»\n✅ «¿Qué son los prompts? Muéstrame con ejemplos reales»"},
+  {e:"🔄",t:"Refina y mejora el prompt",b:"Si la respuesta no es perfecta, ¡no te rindas! Puedes pedir cambios. Es como afinar una receta de cocina.",ex:"✅ «Hazlo más corto y sencillo»\n✅ «Explícalo con palabras más simples, como si tuviera 10 años»\n✅ «Agrega un ejemplo relacionado con música»"},
+  {e:"🌟",t:"Pide respuestas paso a paso",b:"Cuando necesitas instrucciones, pide siempre pasos ordenados. ¡Así es más fácil seguirlas y no perderse!",ex:"✅ «Enséñame paso a paso cómo crear un correo electrónico profesional»\n✅ «¿Cómo hago una presentación? Dame los pasos en orden del 1 al 5»"},
+  {e:"🎨",t:"Usa adjetivos y emociones",b:"Las palabras descriptivas hacen tus prompts mucho más poderosos. ¡La IA responde mejor a prompts ricos en detalles!",ex:"✅ «Escríbeme una historia emocionante, misteriosa, con un giro sorpresivo»\n✅ «Crea un poema alegre y colorido para el primer día de clases»"}
+];
+
+const cv=document.getElementById('c');
+const cx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+const SZ=20,COLS=W/SZ,ROWS=H/SZ;
+
+let snake,dir,nd,apple,score,hi,tipsN,loop,paused,gameOn;
+hi=+localStorage.getItem('cpromphi')||0;
+document.getElementById('hi').textContent=hi;
+
+function rndApple(){
+  let p;
+  do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)};}
+  while(snake.some(s=>s.x===p.x&&s.y===p.y));
+  apple=p;
+}
+
+function startGame(){
+  document.getElementById('start-ov').style.display='none';
+  document.getElementById('over-ov').style.display='none';
+  document.getElementById('tip-overlay').style.display='none';
+  snake=[{x:13,y:10},{x:12,y:10},{x:11,y:10},{x:10,y:10}];
+  dir={x:1,y:0};nd={x:1,y:0};
+  score=0;tipsN=0;paused=false;gameOn=true;
+  updHUD();rndApple();
+  clearInterval(loop);
+  loop=setInterval(tick,130);
+}
+
+function tick(){
+  if(paused||!gameOn)return;
+  dir={...nd};
+  const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(h.x<0||h.x>=COLS||h.y<0||h.y>=ROWS||snake.some(s=>s.x===h.x&&s.y===h.y)){
+    endGame();return;
+  }
+  snake.unshift(h);
+  if(h.x===apple.x&&h.y===apple.y){
+    score++;if(score>hi){hi=score;localStorage.setItem('cpromphi',hi);}
+    updHUD();rndApple();showTip();
+  }else{snake.pop();}
+  draw();
+}
+
+function draw(){
+  cx.fillStyle='#100820';cx.fillRect(0,0,W,H);
+  cx.strokeStyle='rgba(255,255,255,0.03)';
+  for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++)cx.strokeRect(x*SZ,y*SZ,SZ,SZ);
+
+  drawApple(apple.x*SZ+SZ/2,apple.y*SZ+SZ/2,SZ*0.43);
+
+  const len=snake.length;
+  snake.forEach((seg,i)=>{
+    if(i===0){cx.fillStyle='#ff4fa0';}
+    else{const t=i/Math.max(len-1,1);const r=Math.round(70+50*t),g=Math.round(195-60*t),b=Math.round(70+40*t);cx.fillStyle=`rgb(${r},${g},${b})`;}
+    cx.beginPath();cx.roundRect(seg.x*SZ+2,seg.y*SZ+2,SZ-4,SZ-4,i===0?7:4);cx.fill();
+
+    if(i===0){
+      const hcx=seg.x*SZ+SZ/2,hcy=seg.y*SZ+SZ/2;
+      const eo=4;
+      let e1x,e1y,e2x,e2y;
+      if(dir.x===1){e1x=hcx+3;e1y=hcy-eo;e2x=hcx+3;e2y=hcy+eo;}
+      else if(dir.x===-1){e1x=hcx-3;e1y=hcy-eo;e2x=hcx-3;e2y=hcy+eo;}
+      else if(dir.y===-1){e1x=hcx-eo;e1y=hcy-3;e2x=hcx+eo;e2y=hcy-3;}
+      else{e1x=hcx-eo;e1y=hcy+3;e2x=hcx+eo;e2y=hcy+3;}
+      cx.fillStyle='white';
+      cx.beginPath();cx.arc(e1x,e1y,2.6,0,Math.PI*2);cx.fill();
+      cx.beginPath();cx.arc(e2x,e2y,2.6,0,Math.PI*2);cx.fill();
+      cx.fillStyle='#150028';
+      cx.beginPath();cx.arc(e1x,e1y,1.3,0,Math.PI*2);cx.fill();
+      cx.beginPath();cx.arc(e2x,e2y,1.3,0,Math.PI*2);cx.fill();
+      cx.strokeStyle='#ff2255';cx.lineWidth=1.5;cx.lineCap='round';
+      const t1x=hcx+dir.x*9-dir.y*3,t1y=hcy+dir.y*9-dir.x*3;
+      const t2x=hcx+dir.x*9+dir.y*3,t2y=hcy+dir.y*9+dir.x*3;
+      cx.beginPath();cx.moveTo(hcx+dir.x*5,hcy+dir.y*5);cx.lineTo(t1x,t1y);cx.stroke();
+      cx.beginPath();cx.moveTo(hcx+dir.x*5,hcy+dir.y*5);cx.lineTo(t2x,t2y);cx.stroke();
+    }
+
+    if(i>0&&i<len-1&&i%2===0){
+      cx.fillStyle='rgba(255,255,255,0.12)';
+      cx.beginPath();cx.arc(seg.x*SZ+SZ/2,seg.y*SZ+SZ/2,3,0,Math.PI*2);cx.fill();
+    }
+  });
+
+  cx.fillStyle='rgba(255,255,255,0.55)';cx.font='bold 13px Segoe UI';cx.textAlign='right';
+  cx.fillText('🏆 '+hi,W-10,22);cx.textAlign='left';
+}
+
+function drawApple(ax,ay,r){
+  cx.fillStyle='#cc2020';cx.beginPath();cx.arc(ax,ay,r,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#e83535';cx.beginPath();cx.arc(ax-r*0.15,ay-r*0.1,r*0.75,0,Math.PI*2);cx.fill();
+  cx.fillStyle='rgba(255,255,255,0.38)';cx.beginPath();cx.ellipse(ax-r*0.28,ay-r*0.3,r*0.28,r*0.18,-0.5,0,Math.PI*2);cx.fill();
+  cx.strokeStyle='#4a2008';cx.lineWidth=1.5;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(ax,ay-r);cx.quadraticCurveTo(ax+r*0.4,ay-r*1.6,ax+r*0.15,ay-r*1.3);cx.stroke();
+  cx.fillStyle='#2e8020';cx.beginPath();cx.ellipse(ax+r*0.25,ay-r*1.3,r*0.28,r*0.12,0.6,0,Math.PI*2);cx.fill();
+}
+
+function showTip(){
+  paused=true;
+  const tip=TIPS[(score-1)%TIPS.length];
+  tipsN=Math.min(tipsN+1,10);
+  document.getElementById('tip-emo').textContent=tip.e;
+  document.getElementById('tip-badge').textContent='✨ TIP #'+score+' — ¡Excelente, lo lograste! ✨';
+  document.getElementById('tip-h').textContent=tip.t;
+  document.getElementById('tip-body').textContent=tip.b;
+  document.getElementById('tip-ex').innerHTML=tip.ex.replace(/\n/g,'<br>');
+  document.getElementById('tip-overlay').style.display='flex';
+  updHUD();
+}
+
+function closeTip(){
+  document.getElementById('tip-overlay').style.display='none';
+  paused=false;
+}
+
+function endGame(){
+  clearInterval(loop);gameOn=false;
+  document.getElementById('over-msg').innerHTML='Manzanas comidas: <b>'+score+' 🍎</b><br>Tips aprendidos: <b style="color:#6bffa0">'+tipsN+' 💡</b>';
+  document.getElementById('over-ov').style.display='flex';
+}
+
+function updHUD(){
+  document.getElementById('sc').textContent=score;
+  document.getElementById('tc').textContent=tipsN;
+  document.getElementById('hi').textContent=hi;
+}
+
+document.addEventListener('keydown',e=>{
+  const m={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
+  if(m[e.key]){e.preventDefault();const d=m[e.key];if(d.x!==-dir.x||d.y!==-dir.y)nd=d;}
+});
+
+let ts=null;
+cv.addEventListener('touchstart',e=>{ts=e.touches[0];e.preventDefault();},{passive:false});
+cv.addEventListener('touchend',e=>{
+  if(!ts)return;
+  const dx=e.changedTouches[0].clientX-ts.clientX,dy=e.changedTouches[0].clientY-ts.clientY;
+  if(Math.abs(dx)>Math.abs(dy)){const d=dx>0?{x:1,y:0}:{x:-1,y:0};if(d.x!==-dir.x)nd=d;}
+  else{const d=dy>0?{x:0,y:1}:{x:0,y:-1};if(d.y!==-dir.y)nd=d;}
+  ts=null;e.preventDefault();
+},{passive:false});
+
+cx.fillStyle='#100820';cx.fillRect(0,0,W,H);
+</script>
+</body>
+</html>
